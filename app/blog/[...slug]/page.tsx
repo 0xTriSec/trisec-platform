@@ -41,13 +41,16 @@ export async function generateMetadata(props: {
   const publishedAt = new Date(post.date).toISOString()
   const modifiedAt = new Date(post.lastmod || post.date).toISOString()
   const authors = authorDetails.map((author) => author.name)
+  const siteUrl = siteMetadata.siteUrl
   let imageList = [siteMetadata.socialBanner]
   if (post.images) {
     imageList = typeof post.images === 'string' ? [post.images] : post.images
   }
   const ogImages = imageList.map((img) => {
     return {
-      url: img && img.includes('http') ? img : siteMetadata.siteUrl + img,
+      url: img && img.includes('http') ? img : `${siteUrl}${img}`,
+      width: 1200,
+      height: 630,
     }
   })
 
@@ -62,7 +65,7 @@ export async function generateMetadata(props: {
       type: 'article',
       publishedTime: publishedAt,
       modifiedTime: modifiedAt,
-      url: './',
+      url: `${siteUrl}/${post.path}`,
       images: ogImages,
       authors: authors.length > 0 ? authors : [siteMetadata.author],
     },
@@ -70,7 +73,9 @@ export async function generateMetadata(props: {
       card: 'summary_large_image',
       title: post.title,
       description: post.summary,
-      images: imageList,
+      images: ogImages.map((img) => img.url),
+      site: '@0xTrisec',
+      creator: '@0xTrisec',
     },
   }
 }
@@ -103,8 +108,19 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     return {
       '@type': 'Person',
       name: author.name,
+      url: siteMetadata.siteUrl,
     }
   })
+  jsonLd['publisher'] = {
+    '@type': 'Person',
+    name: '0xTrisec',
+    url: siteMetadata.siteUrl,
+  }
+  jsonLd['url'] = `${siteMetadata.siteUrl}/${post.path}`
+  jsonLd['mainEntityOfPage'] = {
+    '@type': 'WebPage',
+    '@id': `${siteMetadata.siteUrl}/${post.path}`,
+  }
 
   const Layout = layouts[post.layout || defaultLayout]
 

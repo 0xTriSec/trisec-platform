@@ -4,7 +4,7 @@ const siteMetadata = {
   author: '0xTrisec',
   headerTitle: '0xTrisec',
   description:
-    'Cybersecurity & Cloud Security Blog - Learn ethical hacking, OSINT tools, and security best practices',
+    'Learning cybersecurity, building security tools, and sharing knowledge along the way.',
   language: 'en-us',
   theme: 'dark', // system, dark or light
   siteUrl: 'https://0xtrisec.com',
