@@ -15,7 +15,8 @@ export default function Home({ posts }) {
             Oi~ My friend,
           </h1>
           <p className="text-primary-600 dark:text-primary-400 text-lg leading-7 font-bold">
-            Hacking is the Most Important Skill Set of the 21st Century!
+            Security research, OSINT tooling, and practical write-ups on offensive security and
+            cloud security.
           </p>
           <TerminalIntro />
         </div>

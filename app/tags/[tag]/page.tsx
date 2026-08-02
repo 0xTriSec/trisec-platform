@@ -17,7 +17,8 @@ export async function generateMetadata(props: {
   const tag = normalizeTag(tagSlug)
   return genPageMetadata({
     title: tag,
-    description: `${siteMetadata.title} ${tag} tagged content`,
+    path: `/tags/${tagSlug}/`,
+    description: `Articles tagged with ${tag} on 0xTrisec — cybersecurity research and write-ups.`,
     alternates: {
       canonical: './',
       types: {

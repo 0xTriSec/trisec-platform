@@ -57,6 +57,9 @@ export async function generateMetadata(props: {
   return {
     title: post.title,
     description: post.summary,
+    alternates: {
+      canonical: `/${post.path}`,
+    },
     openGraph: {
       title: post.title,
       description: post.summary,

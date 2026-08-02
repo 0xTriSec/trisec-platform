@@ -5,14 +5,21 @@ interface PageSEOProps {
   title: string
   description?: string
   image?: string
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any
+  path?: string
+  [key: string]: unknown
 }
 
-export function genPageMetadata({ title, description, image, ...rest }: PageSEOProps): Metadata {
+export function genPageMetadata({
+  title,
+  description,
+  image,
+  path,
+  ...rest
+}: PageSEOProps): Metadata {
   const siteUrl = siteMetadata.siteUrl
   const resolvedImage = image || siteMetadata.socialBanner
   const imageUrl = resolvedImage.startsWith('http') ? resolvedImage : `${siteUrl}${resolvedImage}`
+  const ogUrl = path ? `${siteUrl}${path}` : siteUrl
 
   return {
     title,
@@ -20,7 +27,7 @@ export function genPageMetadata({ title, description, image, ...rest }: PageSEOP
     openGraph: {
       title: `${title} | ${siteMetadata.title}`,
       description: description || siteMetadata.description,
-      url: siteUrl,
+      url: ogUrl,
       siteName: siteMetadata.title,
       images: [{ url: imageUrl, width: 1200, height: 630 }],
       locale: 'en_US',

@@ -1,10 +1,10 @@
 /** @type {import("pliny/config").PlinyConfig } */
 const siteMetadata = {
-  title: '0xTrisec',
+  title: '0xTrisec — Cybersecurity Research & Projects',
   author: '0xTrisec',
   headerTitle: '0xTrisec',
   description:
-    'Learning cybersecurity, building security tools, and sharing knowledge along the way.',
+    'Research articles, technical write-ups, and open-source cybersecurity projects covering offensive security, cloud security, OSINT, detection engineering, and security automation.',
   language: 'en-us',
   theme: 'dark', // system, dark or light
   siteUrl: 'https://0xtrisec.com',
