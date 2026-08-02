@@ -61,7 +61,9 @@ async function generateRSS(config, allBlogs, page = 'feed.xml') {
 
   if (publishPosts.length > 0) {
     for (const tag of Object.keys(tagData)) {
-      const filteredPosts = publishPosts.filter((post) => post.tags && post.tags.map((t) => slug(t)).includes(tag))
+      const filteredPosts = publishPosts.filter(
+        (post) => post.tags && post.tags.map((t) => slug(t)).includes(tag)
+      )
       if (filteredPosts.length > 0) {
         const rss = generateRss(config, filteredPosts, `tags/${tag}/${page}`)
         const rssPath = path.join(outputFolder, 'tags', tag)
