@@ -15,7 +15,21 @@ const config = {
   },
   changefreq: 'weekly',
   priority: 0.7,
-  exclude: ['/404', '/500'],
+  exclude: [
+    '/404',
+    '/500',
+    // Tag pages with zero published posts — exclude from sitemap to avoid
+    // indexing empty/404 routes. These are the REQUIRED_TAGS in lib/taxonomy.ts
+    // that no current blog post uses.
+    '/tags/ai',
+    '/tags/ai-security',
+    '/tags/blue-team',
+    '/tags/linux',
+    '/tags/malware',
+    '/tags/network-security',
+    '/tags/reverse-engineering',
+    '/tags/web-security',
+  ],
   additionalPaths: async (config) => [
     {
       loc: 'https://0xtrisec.com',

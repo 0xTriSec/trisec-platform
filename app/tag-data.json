@@ -1,9 +1,10 @@
 {
-  "Cybersecurity": 3,
+  "AI Security": 1,
+  "Red Team": 2,
+  "Cybersecurity": 4,
+  "OSINT": 2,
   "InfoSec": 3,
   "Cloud Security": 1,
-  "OSINT": 1,
   "Tools": 1,
-  "Pentest": 1,
-  "Red Team": 1
+  "Pentest": 1
 }

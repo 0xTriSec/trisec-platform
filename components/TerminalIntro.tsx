@@ -2,15 +2,51 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const lines = [
-  { prefix: 'root@0xtrisec:~$ ', text: 'whoami', delay: 400 },
-  { prefix: '', text: '0xTrisec', delay: 500 },
-  { prefix: 'root@0xtrisec:~$ ', text: 'id', delay: 400 },
-  { prefix: '', text: 'uid=1000(security) groups=pentest,osint', delay: 500 },
-  { prefix: 'root@0xtrisec:~$ ', text: 'cat /profile', delay: 400 },
-  { prefix: '', text: 'pentester | OSINT | cybersecurity', delay: 500 },
-  { prefix: 'root@0xtrisec:~$ ', text: 'status', delay: 400 },
-  { prefix: '', text: 'secure', delay: 2500 },
+type LineType = 'command' | 'output'
+
+const lines: { prefix: string; text: string; delay: number; type: LineType }[] = [
+  {
+    prefix: '0xTrisec@lab:~$ ',
+    text: 'whoami',
+    delay: 400,
+    type: 'command',
+  },
+  {
+    prefix: '',
+    text: '0xTrisec',
+    delay: 200,
+    type: 'output',
+  },
+  {
+    prefix: '0xTrisec@lab:~$ ',
+    text: 'id',
+    delay: 400,
+    type: 'command',
+  },
+  {
+    prefix: '',
+    text: 'uid=1000(0xTrisec) gid=1000(0xTrisec)',
+    delay: 200,
+    type: 'output',
+  },
+  {
+    prefix: '0xTrisec@lab:~$ ',
+    text: 'echo $ROLE',
+    delay: 400,
+    type: 'command',
+  },
+  {
+    prefix: '',
+    text: 'Pentester | OSINT | Cybersecurity',
+    delay: 200,
+    type: 'output',
+  },
+  {
+    prefix: '0xTrisec@lab:~$ ',
+    text: ' ',
+    delay: 2500,
+    type: 'command',
+  },
 ]
 
 // Tính sẵn chiều cao: 8 dòng * line-height (1.5rem = 24px) + spacing (0.25rem = 4px mỗi dòng)
@@ -59,6 +95,20 @@ export default function TerminalIntro() {
       const line = lines[lineIndex]
       const charIndex = charIndexRef.current
 
+      // Output lines: instant display (no char-by-char typing)
+      if (line.type === 'output' && charIndex === 0) {
+        setActiveText(line.text)
+        charIndexRef.current = line.text.length
+        timeoutRef.current = setTimeout(() => {
+          setDisplayedLines((prev) => [...prev, { prefix: line.prefix, text: line.text }])
+          setActiveText('')
+          lineIndexRef.current += 1
+          charIndexRef.current = 0
+          timeoutRef.current = setTimeout(type, 50)
+        }, line.delay)
+        return
+      }
+
       if (charIndex < line.text.length) {
         setActiveText(line.text.slice(0, charIndex + 1))
         charIndexRef.current += 1
@@ -100,7 +150,7 @@ export default function TerminalIntro() {
 
       {/* Content area - chiều cao cố định */}
       <div
-        className="space-y-1 px-5 pb-4 font-mono text-sm"
+        className="space-y-1 px-5 pb-4 font-mono text-sm break-words"
         style={{
           minHeight: `calc(${LINE_HEIGHT} * ${TOTAL_LINES} + 1rem)`, // Chiều cao cố định cho 8 dòng
         }}

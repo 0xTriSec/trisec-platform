@@ -227,8 +227,9 @@ export interface TagWithCount {
 }
 
 /**
- * Gets all tags with their counts, including required tags.
- * Required tags with no posts will have count of 0.
+ * Gets all tags that have at least one published post, with their counts.
+ * Tags with zero posts are intentionally excluded so they never appear in
+ * the /tags page listing or the blog sidebar (avoids indexing empty routes).
  * Sorted by: count DESC, then alphabetical ASC.
  */
 export function getAllTagsWithCounts(tagCounts: Record<string, number>): TagWithCount[] {
@@ -242,19 +243,18 @@ export function getAllTagsWithCounts(tagCounts: Record<string, number>): TagWith
     tagSet.add(normalizedTag)
   }
 
-  // Add all required tags
-  for (const requiredTag of REQUIRED_TAGS) {
-    tagSet.add(requiredTag)
-  }
+  // Only surface tags that have at least one published post.
+  // Required tags without posts are intentionally NOT auto-merged here,
+  // so the /tags listing and sidebar stay in sync with active content.
+  const tagsWithCounts: TagWithCount[] = Array.from(tagSet)
+    .filter((tag) => (normalizedCounts[tag] || 0) > 0)
+    .map((tag) => ({
+      tag,
+      slug: tagToSlug(tag),
+      count: normalizedCounts[tag],
+    }))
 
-  // Create tag list with counts
-  const tagsWithCounts: TagWithCount[] = Array.from(tagSet).map((tag) => ({
-    tag,
-    slug: tagToSlug(tag),
-    count: normalizedCounts[tag] || 0,
-  }))
-
-  // Sort: count DESC, then alphabetical ASC
+  // Sort: count DESC, then alphabetically ASC
   return tagsWithCounts.sort((a, b) => {
     // First sort by count (descending)
     if (b.count !== a.count) {
