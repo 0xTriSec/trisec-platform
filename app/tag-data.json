@@ -1,9 +1,11 @@
 {
+  "Networking": 1,
+  "Cybersecurity": 5,
+  "InfoSec": 4,
+  "Fundamentals": 1,
   "AI Security": 1,
   "Red Team": 2,
-  "Cybersecurity": 4,
   "OSINT": 2,
-  "InfoSec": 3,
   "Cloud Security": 1,
   "Tools": 1,
   "Pentest": 1
