@@ -1,0 +1,248 @@
+---
+title: 'Agent Skills for Cybersecurity: Teaching AI to Think Like a Senior Analyst'
+date: '2026-12-12'
+lastmod: '2026-12-12'
+tags:
+  - AI Security
+  - Cybersecurity
+  - Agent Skills
+  - SOC
+  - Red Team
+  - Blue Team
+draft: false
+summary: 'A study guide to the Anthropic-Cybersecurity-Skills library: 800+ open-source playbooks that give AI agents structured, framework-mapped security workflows, and what they teach us about using AI safely.'
+images:
+  - '/static/images/Skills-for-Cybersecurity.png'
+authors:
+  - default
+---
+
+An AI model can explain what LSASS is. Ask it to **hunt for credential dumping** across a fleet of Windows hosts, though, and the answer is often generic: a list of ideas, not a procedure. What is missing is not knowledge. It is **method**, the order of operations an experienced analyst follows without thinking about it.
+
+The open-source project [Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills) tries to close that gap. It packages security know-how as **Agent Skills**: small, structured playbooks that an AI agent loads only when a task needs them.
+
+This post is my study notes on the project: what a skill is, how the library is organized, how it maps to industry frameworks, and where its limits are.
+
+![Agent Skills for Cybersecurity: an AI analyst working from a shelf of structured security playbooks](/static/images/Skills-for-Cybersecurity.png)
+
+_Figure 1: Agent Skills turn security know-how into a library of playbooks that an AI agent opens only when a task requires them._
+
+---
+
+## Background: Anthropic and the Agent Skills Standard
+
+Before looking at the repository, it helps to separate **the standard** from **the project**.
+
+**The standard.** Agent Skills were created by **Anthropic**. They first shipped in **October 2025** as a way to teach Claude repeatable workflows. In **December 2025**, Anthropic published the format as an **open standard**, with a specification and reference SDK at [agentskills.io](https://agentskills.io). Anthropic later donated the standard, including its name, logo, GitHub organization and domain, to the **Agentic AI Foundation (AAIF)**, so that it stays vendor-neutral and community-driven. Today, dozens of agent platforms support it, including ChatGPT, Cursor, GitHub Copilot and VS Code.
+
+**The project.** _Anthropic-Cybersecurity-Skills_ is a **community library built on that standard**. It is maintained by an independent author, not by Anthropic.
+
+> **Note on affiliation:** The repository states that it is **not affiliated with, endorsed by, or maintained by Anthropic PBC**. "Anthropic" in the project name refers to the origin of the skill format, not to authorship. For Anthropic's own example skills, see [github.com/anthropics/skills](https://github.com/anthropics/skills).
+
+---
+
+## Learning Objectives
+
+By the end of this article you should be able to:
+
+1. Explain what an **Agent Skill** is and why it differs from a normal prompt
+2. Describe the **anatomy** of a `SKILL.md` file
+3. Explain **progressive disclosure** and why it matters for context windows
+4. Map skills to **MITRE ATT&CK, D3FEND, ATLAS and NIST CSF 2.0**
+5. Identify the **security risks** of loading third-party skills into an agent
+
+---
+
+## 1. What Is an Agent Skill?
+
+An **Agent Skill** is a folder containing a `SKILL.md` file, plus optional scripts, references and templates. Because the format is an open standard, the same skill can run in several tools: Claude Code, GitHub Copilot, OpenAI Codex CLI, Cursor, Gemini CLI and others.
+
+The key idea is simple:
+
+| Approach           | What the model gets                             | Result                           |
+| ------------------ | ----------------------------------------------- | -------------------------------- |
+| Plain prompt       | A question                                      | A general answer from memory     |
+| Long system prompt | Every procedure, all the time                   | Bloated context, higher cost     |
+| **Agent Skill**    | A short index, plus the full playbook on demand | **Focused, repeatable workflow** |
+
+A skill does not make the model smarter. It gives the model a **checklist written by someone who has done the job before**.
+
+---
+
+## 2. Anatomy of a Skill
+
+Each skill in the library follows the same layout:
+
+```text
+performing-memory-forensics-with-volatility3/
+├── SKILL.md        # Frontmatter + workflow (the core)
+├── references/     # Framework mappings, deep procedure notes
+├── scripts/        # Helper scripts
+└── assets/         # Checklists, report templates
+```
+
+_Figure 2: Directory structure of a single skill._
+
+The `SKILL.md` file has two parts. The **YAML frontmatter** is metadata the agent scans to decide whether the skill is relevant. The **Markdown body** is the actual procedure.
+
+```yaml
+# Simplified illustration, not a verbatim file from the repository
+---
+name: hunting-for-credential-dumping-lsass
+description: Detect attempts to dump credentials from LSASS memory on Windows hosts.
+domain: cybersecurity
+subdomain: threat-hunting
+tags: [windows, credential-access, edr]
+mitre_attack: [T1003.001]
+nist_csf: [DE.CM-01, DE.AE-02]
+version: '1.0'
+license: Apache-2.0
+---
+```
+
+The body is always split into four sections:
+
+| Section           | Question it answers                          |
+| ----------------- | -------------------------------------------- |
+| **When to Use**   | Is this the right playbook for the task?     |
+| **Prerequisites** | What access, tools and data do I need first? |
+| **Workflow**      | What are the steps, in order?                |
+| **Verification**  | How do I prove the result is correct?        |
+
+The **Verification** section is the most underrated part. Junior analysts often stop when they find _something_. Senior analysts stop when they can _prove_ it.
+
+---
+
+## 3. Progressive Disclosure: Why Skills Scale
+
+An agent cannot load 800 playbooks into its context window at once. Skills solve this with **progressive disclosure**:
+
+```text
+Step 1  Discovery   Agent reads only frontmatter     (~30 tokens per skill)
+Step 2  Selection   Agent matches the task to a skill
+Step 3  Loading     Agent reads the full SKILL.md     (~500–2,000 tokens)
+Step 4  Execution   Agent opens scripts/references only if needed
+```
+
+_Figure 3: How an agent moves from a large library to one focused playbook._
+
+This is the same principle as an index in a textbook. You do not read the whole book to find one chapter.
+
+> **Reality check:** Token estimates come from the project's README. Real cost depends on the model, the tool and the size of each skill.
+
+---
+
+## 4. What the Library Covers
+
+At the time of writing, the repository contains **800+ skills across roughly 34 security domains**, released under the **Apache 2.0** license. The largest domains include:
+
+- **Cloud Security**: misconfiguration review, IAM analysis, cloud log hunting
+- **SOC Operations**: alert triage, log analysis, incident escalation
+- **Threat Hunting & DFIR**: memory forensics, persistence hunting, timeline building
+- **Malware Analysis**: static and dynamic analysis, network traffic of samples
+- **Offensive Security**: red-team tradecraft, exploitation, C2 (dual-use)
+
+Example skill names show the naming convention, a clear **verb + object** pattern:
+
+```text
+performing-memory-forensics-with-volatility3
+hunting-for-credential-dumping-lsass
+analyzing-windows-event-logs-for-credential-access
+analyzing-network-traffic-of-malware
+detecting-business-email-compromise
+```
+
+---
+
+## 5. Framework Mapping: Speaking the Industry's Language
+
+What makes this library useful for learning is that each skill is mapped to the frameworks that apply to it:
+
+| Framework        | Focus                            | Skills mapped (approx.) |
+| ---------------- | -------------------------------- | ----------------------- |
+| **MITRE ATT&CK** | Adversary tactics and techniques | 800+                    |
+| **NIST CSF 2.0** | Security program functions       | 800+                    |
+| **MITRE D3FEND** | Defensive countermeasures        | ~140                    |
+| **NIST AI RMF**  | AI risk management               | ~100                    |
+| **MITRE F3**     | Fraud techniques                 | ~90                     |
+| **MITRE ATLAS**  | Attacks on AI/ML systems         | ~90                     |
+
+For a student, this is a ready-made **cross-reference table**. Pick an ATT&CK technique you are studying, find the skill mapped to it, and read the workflow: you get both the attacker's view and the analyst's procedure.
+
+---
+
+## 6. Getting Started
+
+The README gives two installation options:
+
+```bash
+# Option 1 (recommended): install via the skills CLI
+npx skills add mukul975/Anthropic-Cybersecurity-Skills
+
+# Option 2: clone and read the skills manually
+git clone https://github.com/mukul975/Anthropic-Cybersecurity-Skills.git
+cd Anthropic-Cybersecurity-Skills
+```
+
+**My suggested study method:** do not install everything and let the agent run. Instead:
+
+**Read the skill → Run it in a lab → Compare the agent's output with your own → Explain the gaps.**
+
+The skill is a study partner, not a replacement for doing the work yourself.
+
+---
+
+## 7. Security Considerations: Skills Are Untrusted Input
+
+In my previous post, [Prompt Injection: When AI Follows the Attacker's Commands](/blog/prompt-injection-when-ai-follows-attackers-commands/), we saw that an LLM cannot reliably tell instructions apart from data. **Skills are instructions by design.** That makes them a supply-chain surface.
+
+| Risk                       | Why it matters                                                | Mitigation                                    |
+| -------------------------- | ------------------------------------------------------------- | --------------------------------------------- |
+| **Malicious updates**      | A changed `SKILL.md` silently changes agent behavior          | Pin to a commit; review diffs before updating |
+| **Bundled scripts**        | `scripts/` may execute on your machine                        | Read every script before allowing execution   |
+| **Over-privileged agents** | An offensive skill plus broad tool access = real side effects | Least privilege; isolated lab VM              |
+| **Dual-use content**       | Red-team skills can be misused                                | Authorized scope only; written permission     |
+| **Outdated procedures**    | Tools, log formats and techniques change                      | Verify against official documentation         |
+
+> **Rule of thumb:** treat a third-party skill like a third-party dependency. Read it, pin it, sandbox it.
+
+---
+
+## Common Misconceptions
+
+1. **"Skills make the AI an expert."** No. They give it a procedure. Judgment, context and accountability stay with you.
+2. **"This repository is an official Anthropic project."** No. Anthropic created the Agent Skills _format_; this library is an independent community project built on it.
+3. **"More skills loaded means better results."** No. Progressive disclosure exists because focused context works better.
+4. **"If the agent ran the workflow, the finding is confirmed."** No. Always complete the **Verification** step yourself.
+
+---
+
+## Revision Checklist
+
+- [ ] I can explain the difference between a prompt and a skill
+- [ ] I can explain the difference between the Agent Skills standard and this community library
+- [ ] I can name the four sections of a `SKILL.md` body
+- [ ] I understand how progressive disclosure saves context
+- [ ] I can map one skill to an ATT&CK technique and a D3FEND countermeasure
+- [ ] I know three risks of loading third-party skills into an agent
+
+---
+
+## Conclusion
+
+Anthropic-Cybersecurity-Skills is interesting less as a tool and more as a **teaching artifact**. Each skill is a compact answer to the question every junior analyst asks: _"Where do I start, and how do I know I'm done?"_
+
+Used well, it is a structured library of senior-analyst workflows, cross-referenced to the frameworks the industry uses. Used carelessly, it is a large set of instructions loaded into an agent with access to your systems. The difference is the same discipline we apply everywhere else in security: **review, scope and verify.**
+
+---
+
+### Further Reading
+
+- Anthropic — [Donating Agent Skills to the Agentic AI Foundation](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation)
+- Agent Skills — [Open standard and specification](https://agentskills.io) · [Anthropic example skills](https://github.com/anthropics/skills)
+- GitHub — [mukul975/Anthropic-Cybersecurity-Skills](https://github.com/mukul975/Anthropic-Cybersecurity-Skills)
+- MITRE — [ATT&CK](https://attack.mitre.org) · [D3FEND](https://d3fend.mitre.org) · [ATLAS](https://atlas.mitre.org)
+- NIST — [Cybersecurity Framework 2.0](https://www.nist.gov/cyberframework)
+- 0xTriSec — [Prompt Injection: When AI Follows the Attacker's Commands](/blog/prompt-injection-when-ai-follows-attackers-commands/)
+
+> ⚠️ **Disclaimer:** This article is for educational purposes only. Anthropic-Cybersecurity-Skills is an independent community project and is not affiliated with or endorsed by Anthropic PBC. Several skills in the library cover offensive and dual-use techniques. Use them only on systems you own or have explicit written permission to test.
